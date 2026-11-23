@@ -440,7 +440,7 @@ li.panel{display:flex;flex-direction:column;gap:10px;background:var(--bg);margin
     const monthTxt=k=>{const y=Math.floor(k/12);return (y===today.getFullYear()?"":y+"年")+(k-y*12+1)+"月"};
     $("mlabel").textContent=payMonths.map(monthTxt).join("・")+"の給料";
     const all=current();
-    const rows=all.filter(s=>periodIdx(jobs[kOf(s)],s.date)===mis[kOf(s)]).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start<b.start?-1:1);
+    const rows=all.filter(s=>periodIdx(jobs[kOf(s)],s.date)===mis[kOf(s)]).sort((a,b)=>a.date>b.date?-1:a.date<b.date?1:a.start>b.start?-1:1);
     const per=jobs.map(()=>({wage:0,trans:0,mins:0,n:0}));
     rows.forEach(s=>{const p=pay(s),t=per[kOf(s)];t.wage+=p.wage;t.trans+=p.trans;t.mins+=p.mins;t.n++});
     const tw=per.reduce((a,b)=>a+b.wage,0),tt=per.reduce((a,b)=>a+b.trans,0),tm=per.reduce((a,b)=>a+b.mins,0);
