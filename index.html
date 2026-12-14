@@ -44,9 +44,21 @@ h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.02em}
 .total small{font-size:12px;opacity:.85;letter-spacing:.08em}
 .total .big{font-size:34px;font-weight:600;line-height:1.2}
 .total .sub{font-size:13px;opacity:.9}
+.total .nn{display:flex;flex-direction:column;gap:2px;margin-top:10px;padding-top:12px;border-top:1px solid currentColor;border-top-color:color-mix(in srgb,currentColor 35%,transparent)}
+.total .pj{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;line-height:1.5}
+.total .pj + .pj{margin-top:2px}
+.total .pjs{font-size:12px;opacity:.85}
+.total .nn .mid{font-size:24px;font-weight:600;line-height:1.25}
 .jobs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .job{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.job .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+.job .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;min-width:0}
+button.job{font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.job:active{background:var(--bg)}
+.jtop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fixgo{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--muted);flex:none}
+.fixgo .chev{font-size:20px;line-height:1;margin-top:-2px;color:var(--fg)}
+.fixhead{justify-content:flex-start}
+.back{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
 .dot{width:9px;height:9px;border-radius:50%;flex:none}
 .j0 .dot{background:var(--accent)} .j1 .dot{background:var(--job2)}
 .job .amt{font-size:20px;font-weight:600}
@@ -56,6 +68,10 @@ h2{font-size:14px;margin:0;font-weight:700}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
 input,select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;box-sizing:border-box;min-width:0}
+/* iPhoneのSafariで日付・時刻の入力欄がはみ出して隣とくっつくのを防ぐ */
+input[type="date"],input[type="time"]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-width:0;text-align:left}
+input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value{text-align:left;margin:0}
+.grid input,.grid select{height:46px;line-height:1.3}
 textarea{resize:vertical;min-height:72px;font-family:var(--mono);font-size:13px}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn{font:inherit;font-weight:700;border:none;border-radius:10px;padding:11px;background:var(--fg);color:var(--bg);cursor:pointer}
@@ -157,6 +173,16 @@ li.panel{display:flex;flex-direction:column;gap:10px;background:var(--bg);margin
 .jrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding-top:8px;border-top:1px solid var(--line);font-size:13px}
 .jrow .d{grid-column:1 / -1;font-size:11px;color:var(--muted);font-weight:400;width:auto}
 .jrow .tag{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+
+/* 記録しました の通知:タブバーのすぐ上に出る */
+.toast{position:fixed;z-index:30;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));max-width:528px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--accent);border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transform:translateY(12px);visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s}
+.toast.show{opacity:1;transform:none;visibility:visible;transition:opacity .2s,transform .2s,visibility 0s}
+.toast .ck{width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--card);display:flex;align-items:center;justify-content:center;flex:none}
+.toast .tx{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.35}
+.toast .tx b{font-size:15px}
+.toast .tx span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.toast button{font:inherit;font-weight:700;font-size:14px;background:none;border:none;color:var(--accent);padding:8px 4px;cursor:pointer;flex:none}
+@media (prefers-reduced-motion:reduce){.toast,.toast.show{transition:none;transform:none}}
 </style>
 </head>
 <body>
@@ -177,6 +203,11 @@ li.panel{display:flex;flex-direction:column;gap:10px;background:var(--bg);margin
     <small id="totlabel">見込み給料(交通費込み)</small>
     <div class="big num" id="tot">¥0</div>
     <div class="sub" id="totsub"></div>
+    <div class="nn" id="nn" hidden>
+      <small id="nnlabel"></small>
+      <div class="mid num" id="nntot"></div>
+      <div class="sub" id="nnsub"></div>
+    </div>
   </div>
 
   <div class="jobs" id="jobs"></div>
@@ -217,16 +248,30 @@ li.panel{display:flex;flex-direction:column;gap:10px;background:var(--bg);margin
 
   <p class="foot">22時〜翌5時は深夜手当(時給×1.25)で計算します。税金や社会保険料は引く前の金額です。バイトごとの給料日を過ぎると、そのバイトの見込み給料は次の期間に切り替わります。過ぎた期間の記録は、‹ で戻ると見られます。記録はこの端末のブラウザにだけ保存されます。</p>
 
-  <section>
-    <details id="settingsBox">
-      <summary>給料日・時給・交通費の設定</summary>
-      <div id="settings"></div>
-    </details>
-  </section>
 
+
+</div>
+
+<div class="view" id="viewFix" hidden>
+  <header class="fixhead">
+    <button class="back" id="fxBack" type="button">‹ 記録</button>
+    <h1>給料の修正</h1>
+  </header>
+  <section id="fxSec">
+    <div class="preview">明細の金額を入れて、記録とそろえます。</div>
+    <div class="sync" id="sync2" role="status"></div>
+    <div id="fxBody" class="view"></div>
+  </section>
+</div>
+
+<div class="view" id="viewSet" hidden>
+  <h1>設定</h1>
   <section>
-    <details id="backupBox">
-      <summary>バックアップ(書き出し・読み込み)</summary>
+    <h2 id="settingsBox">給料日・時給・交通費</h2>
+      <div id="settings"></div>
+  </section>
+  <section id="backupSec">
+    <h2 id="backupBox">バックアップ(書き出し・読み込み)</h2>
       <div class="setting">
         <div class="preview" id="lastExport"></div>
         <div class="row">
@@ -243,18 +288,6 @@ li.panel{display:flex;flex-direction:column;gap:10px;background:var(--bg);margin
         <div class="preview" id="importMsg"></div>
         <button class="btn" id="importGo" hidden>この内容で読み込む</button>
       </div>
-    </details>
-  </section>
-
-  <section id="fxSec">
-    <details id="fxBox">
-      <summary>給料の修正(月ごと)</summary>
-      <div class="setting">
-        <div class="preview">明細の金額を月ごとにまとめて入れて、記録とそろえます。</div>
-        <div class="sync" id="sync2" role="status"></div>
-        <div id="fxBody" class="view"></div>
-      </div>
-    </details>
   </section>
 </div>
 
@@ -268,7 +301,14 @@ li.panel{display:flex;flex-direction:column;gap:10px;background:var(--bg);margin
 <nav class="tabbar" aria-label="画面の切り替え">
   <button id="tabLog" class="on">記録</button>
   <button id="tabSum">収入のまとめ</button>
+  <button id="tabSet">設定</button>
 </nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  <span class="tx"><b>記録しました</b><span id="toastSub"></span></span>
+  <button id="toastUndo" type="button">取り消す</button>
+</div>
 
 <script>
 (function(){
@@ -321,6 +361,7 @@ li.panel{display:flex;flex-direction:column;gap:10px;background:var(--bg);margin
   let screen="log"; // "log" | "sum"
   let vOff=0; // 0 = the pay each job pays next, -1 = the one before that, +1 = the one after
   let lastJob=0;
+  let cardMis=[0,0];
   let sampleList=makeSample();
   const showSample=()=>shifts.length===0&&!sampleCleared;
   const current=()=>showSample()?sampleList:shifts;
@@ -432,7 +473,7 @@ li.panel{display:flex;flex-direction:column;gap:10px;background:var(--bg);margin
   }
   function renderLog(){
     const now=new Date(), t0=dayOnly(now);
-    const mis=jobs.map(j=>nextPayIdx(j,now)+vOff);
+    const mis=jobs.map(j=>nextPayIdx(j,now)+vOff); cardMis=mis;
     const rg=jobs.map((j,i)=>periodRange(j,mis[i])), pds=jobs.map((j,i)=>payDateOf(j,mis[i]));
     const days=pds.map(p=>Math.round((p-t0)/86400000));
     // header names the month(s) the money arrives in, e.g. "11月の給料" or "11月・12月の給料"
@@ -444,27 +485,51 @@ li.panel{display:flex;flex-direction:column;gap:10px;background:var(--bg);margin
     const per=jobs.map(()=>({wage:0,trans:0,mins:0,n:0}));
     rows.forEach(s=>{const p=pay(s),t=per[kOf(s)];t.wage+=p.wage;t.trans+=p.trans;t.mins+=p.mins;t.n++});
     const tw=per.reduce((a,b)=>a+b.wage,0),tt=per.reduce((a,b)=>a+b.trans,0),tm=per.reduce((a,b)=>a+b.mins,0);
+    // 明細で確定した期間は明細の金額、それ以外は記録(+手入力の調整)から計算した金額を使う
+    const ent=computeEntries();
+    const amtOf=(k,pi)=>ent.reduce((a,e)=>a+(e.job===k&&periodIdx(jobs[k],e.date)===pi?e.amt:0),0);
+    per.forEach((t,i)=>{t.amt=amtOf(i,mis[i]);t.cf=!showSample()&&!!confOf(i,mis[i]);t.rec=t.wage+t.trans});
+    const anyCf=per.some(t=>t.cf), total=per.reduce((a,b)=>a+b.amt,0);
 
     const nearest=pds.reduce((a,b)=>a<b?a:b), dl=Math.round((nearest-t0)/86400000);
     $("totlabel").textContent=vOff<0?"支払い済みの給料(交通費込み)":vOff>0?"先の給料の見込み(交通費込み)":
-      dl>0?`いちばん近い給料日 ${fmtD(nearest)}・あと${dl}日(交通費込み)`:"今日が給料日です(交通費込み)";
-    $("tot").textContent=yen(tw+tt);
-    let yt=0; const Y=nearest.getFullYear();
-    all.forEach(s=>{const k=kOf(s);if(payDateOf(jobs[k],periodIdx(jobs[k],s.date)).getFullYear()===Y) yt+=pay(s).wage});
-    $("totsub").innerHTML=`給料 <span class="num">${yen(tw)}</span> + 交通費 <span class="num">${yen(tt)}</span> ・ ${rows.length}回 ${hm(tm)}<br>${Y}年に受け取る給料(見込み含む) <span class="num">${yen(yt)}</span>`;
+      dl>0?`次の給料日 ${fmtD(nearest)}・あと${dl}日(交通費込み)`:"今日が給料日です(交通費込み)";
+    $("tot").textContent=yen(total);
+    // 給料日がバイトごとにずれているときは、どのバイトがいつ入るかを出す
+    const datesDiffer=pds.some(d=>+d!==+pds[0]);
+    // バイトごとの金額。交通費があるときは、その下にカッコで(給料 + 交通費)
+    const transOf=(k,pi)=>current().reduce((a,s)=>a+(kOf(s)===k&&periodIdx(jobs[k],s.date)===pi?pay(s).trans:0),0);
+    const perJob=(arr,pis)=>jobs.map((j,i)=>{
+      if(!arr[i]) return "";
+      const tr=transOf(i,pis[i]);
+      return `<div class="pj"><span>${esc(j.name)} <span class="num">${yen(arr[i])}</span></span>${tr>0?`<span class="pjs num">(${yen(arr[i]-tr)} + ${yen(tr)})</span>`:""}</div>`;
+    }).join("");
+    const tsub=perJob(per.map(x=>x.amt),mis);
+    $("totsub").innerHTML=tsub; $("totsub").hidden=!tsub;
+
+    // 次々の給料日:次の給料がまだ入っていないのに、その次の期間の記録がもう始まっているときだけ出す
+    const nnAmt=jobs.map((j,i)=>amtOf(i,mis[i]+1)), nnPd=jobs.map((j,i)=>payDateOf(j,mis[i]+1));
+    const nnTot=nnAmt.reduce((a,b)=>a+b,0), showNN=vOff===0&&nnTot>0;
+    $("nn").hidden=!showNN;
+    if(showNN){
+      const nnFirst=nnPd.reduce((a,b)=>a<b?a:b), nnDl=Math.round((nnFirst-t0)/86400000);
+      $("nnlabel").textContent=`次々の給料日 ${fmtD(nnFirst)}・あと${nnDl}日(計算中)`;
+      $("nntot").textContent=yen(nnTot);
+      $("nnsub").innerHTML=perJob(nnAmt,mis.map(x=>x+1));
+    }
 
     $("jobs").innerHTML=jobs.map((j,i)=>{
       let nx="";
       if(vOff===0){
-        let n2=0; all.filter(s=>kOf(s)===i&&periodIdx(j,s.date)===mis[i]+1).forEach(s=>{const p=pay(s);n2+=p.wage+p.trans});
+        const n2=amtOf(i,mis[i]+1);
         nx=`<br>次の期間は <span class="num">${yen(n2)}</span>`;
       }
       return `
-      <div class="job j${i}">
-        <span class="tag"><span class="dot"></span>${esc(j.name)}</span>
-        <span class="amt num">${yen(per[i].wage+per[i].trans)}</span>
-        <span class="meta">${rangeLabel(rg[i])}<br>給料日 ${fmtD(pds[i])}${vOff===0&&days[i]>0?"・あと"+days[i]+"日":""}<br>${per[i].n}回 ・ ${hm(per[i].mins)}${nx}<br>時給 <span class="num">${yen(j.wage)}</span></span>
-      </div>`}).join("");
+      <button type="button" class="job j${i}" data-fix="${i}" aria-label="${esc(j.name)}の給料を修正">
+        <span class="jtop"><span class="tag"><span class="dot"></span>${esc(j.name)}</span><span class="fixgo">${confOf(i,mis[i])?'<span class="badge">確定</span>':"修正"}<span class="chev" aria-hidden="true">›</span></span></span>
+        <span class="amt num">${yen(per[i].amt)}</span>${per[i].cf&&per[i].amt!==per[i].rec?`<span class="meta">明細で確定(記録 <span class="num">${yen(per[i].rec)}</span>)</span>`:""}
+        <span class="meta">${rangeLabel(rg[i])}<br>給料日 ${fmtD(pds[i])}${per[i].cf?"・確定済み":vOff===0&&days[i]>0?"・あと"+days[i]+"日":""}<br>${per[i].n}回 ・ ${hm(per[i].mins)}${nx}<br>時給 <span class="num">${yen(j.wage)}</span></span>
+      </button>`}).join("");
 
     $("fJob").innerHTML=jobs.map((j,i)=>`<option value="${i}">${esc(j.name)}</option>`).join("");
     $("fJob").value=lastJob;
@@ -520,11 +585,38 @@ li.panel{display:flex;flex-direction:column;gap:10px;background:var(--bg);margin
   $("add").onclick=()=>{
     const s=formShift();
     if(!s.date||!s.start||!s.end) return;
+    const before={sampleCleared:sampleCleared,vOff:vOff};
     lastJob=s.job; sampleCleared=true;
-    shifts=shifts.concat([Object.assign({id:rid()},shiftData(s))]);
+    const added=Object.assign({id:rid()},shiftData(s));
+    shifts=shifts.concat([added]);
     const j=jobs[s.job]||jobs[0];
     vOff=periodIdx(j,s.date)-nextPayIdx(j,new Date());
     save(); render();
+    showToast(added,before);
+  };
+
+  // ---- 「記録しました」の通知(取り消しつき) ----
+  let toastTimer=null, toastUndo=null;
+  function hideToast(){
+    clearTimeout(toastTimer); toastUndo=null;
+    $("toast").classList.remove("show");
+  }
+  function showToast(s,before){
+    const d=new Date(s.date+"T00:00"), p=pay(s), j=jobOf(s);
+    $("toastSub").textContent=`${j.name}・${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]}) ${yen(p.wage+p.trans)}`;
+    toastUndo=()=>{
+      shifts=shifts.filter(x=>x.id!==s.id);
+      sampleCleared=before.sampleCleared; vOff=before.vOff;
+      save(); render();
+    };
+    const t=$("toast");
+    t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(hideToast,5000);
+  }
+  $("toastUndo").onclick=()=>{
+    const f=toastUndo; hideToast();
+    if(f){f(); setSync("追加を取り消しました")}
   };
   function disarm(b){b.classList.remove("armed");b.textContent="×"}
   $("list").onclick=e=>{
@@ -544,23 +636,32 @@ li.panel{display:flex;flex-direction:column;gap:10px;background:var(--bg);margin
   $("next").onclick=()=>{vOff++;render()};
   $("clearSample").onclick=()=>{
     sampleCleared=true; save(); vOff=0;
-    render(); $("settingsBox").open=true;
+    render(); show("set");
   };
-  $("goBackup").onclick=()=>{$("backupBox").open=true;$("backupBox").scrollIntoView({behavior:"smooth",block:"start"})};
+  $("goBackup").onclick=()=>{show("set");$("backupSec").scrollIntoView({block:"start"})};
 
   // ---- screens and tabs --------------------------------------------------
   function show(name){
     screen=name;
     $("viewLog").hidden=name!=="log";
     $("viewSum").hidden=name!=="sum";
-    $("tabLog").classList.toggle("on",name==="log");
+    $("viewSet").hidden=name!=="set";
+    $("viewFix").hidden=name!=="fix";
+    $("tabLog").classList.toggle("on",name==="log"||name==="fix");
     $("tabSum").classList.toggle("on",name==="sum");
+    $("tabSet").classList.toggle("on",name==="set");
+    if(name==="fix") renderFix();
     if(name==="log") renderLog();
     if(name==="sum") renderSum();
     window.scrollTo(0,0);
   }
   $("tabLog").onclick=()=>show("log");
   $("tabSum").onclick=()=>show("sum");
+  $("tabSet").onclick=()=>show("set");
+  $("fxBack").onclick=()=>show("log");
+  // カードの「修正 ›」から、そのバイト・その期間の給料の修正を開く
+  function openFix(k,pi){fxJob=k;fxPi=pi;fxKey="";show("fix")}
+  $("jobs").addEventListener("click",e=>{const c=e.target.closest("[data-fix]");if(!c) return;const k=+c.dataset.fix;openFix(k,cardMis[k])});
 
   // ---- earnings entries (shift pay, adjustments, and confirmed differences) ----
   function computeEntries(){
@@ -588,7 +689,7 @@ li.panel{display:flex;flex-direction:column;gap:10px;background:var(--bg);margin
     const months={}, years={};
     let totR=0,totP=0,minKey=null,maxKey=null;
     ent.forEach(e=>{
-      const c=jobs[e.job], pi=periodIdx(c,e.date), pd=payDateOf(c,pi), recv=pd<=t0;
+      const c=jobs[e.job], pi=periodIdx(c,e.date), pd=payDateOf(c,pi), recv=pd<=t0||(!showSample()&&!!confOf(e.job,pi));
       const dp=e.date.split("-"), wk=(+dp[0])*12+(+dp[1])-1, pk=pd.getFullYear()*12+pd.getMonth();
       const key=sumMode==="pay"?pk:wk;
       const m=months[key]||(months[key]={a:0,b:0,p:0,jobs:{}});
@@ -675,7 +776,7 @@ li.panel{display:flex;flex-direction:column;gap:10px;background:var(--bg);margin
     if(!list.length) return;
     const d=list[0], r=periodRange(jobs[d.k],d.pi), t0=dayOnly(now), same=+d.pd===+t0;
     $("dueNoteText").textContent=`${jobs[d.k].name}の給料日(${md(d.pd)})${same?"です":"が過ぎました"}。${rangeLabel(r)} の分を、明細の金額と合わせましょう。`+(list.length>1?`(ほか${list.length-1}件)`:"");
-    $("dueGo").onclick=()=>{fxJob=d.k;fxPi=d.pi;fxKey="";$("fxBox").open=true;renderFix();$("fxSec").scrollIntoView({behavior:"smooth",block:"start"})};
+    $("dueGo").onclick=()=>openFix(d.k,d.pi);
   }
   const fxStmtNum=()=>{const v=String(fxStmt).replace(/[,\s¥]/g,"");return v!==""&&/^\d+$/.test(v)?+v:null};
   const signed=n=>(n>=0?"+":"−")+yen(Math.abs(n));
